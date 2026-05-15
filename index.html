@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LUMIIA Studios — Configurateur Podcast</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange:#FF6520; --orange-dim:rgba(255,101,32,.12); --orange-glow:rgba(255,101,32,.4);
+  --bg:#0d0d0d; --s1:#171717; --s2:#1f1f1f; --s3:#282828;
+  --border:rgba(255,255,255,.09); --bact:rgba(255,101,32,.55);
+  --text:#efefef; --dim:#555; --mid:#8a8a8a;
+  --green:#3ddc84; --gdim:rgba(61,220,132,.12);
+  --blue:#64a0ff; --bdim:rgba(100,160,255,.12);
+  --display:'Bricolage Grotesque',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+
+/* HEADER */
+header{height:54px;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--s1);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.logo{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.06em;color:var(--orange);}
+.logo-sep{color:var(--dim);}
+.htitle{font-family:var(--display);font-weight:700;font-size:14px;color:var(--mid);text-transform:uppercase;letter-spacing:.04em;}
+.draft{margin-left:auto;background:rgba(255,200,0,.1);color:#ffc800;border:1px solid rgba(255,200,0,.25);padding:4px 11px;border-radius:20px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;}
+
+/* INTRO */
+.intro{padding:22px 26px;background:linear-gradient(180deg,var(--s1) 0%,var(--bg) 100%);border-bottom:1px solid var(--border);}
+.intro-title{font-family:var(--display);font-weight:800;font-size:24px;letter-spacing:-.015em;margin-bottom:8px;line-height:1.15;}
+.intro-title span{color:var(--orange);}
+.intro-text{font-size:14px;color:var(--mid);line-height:1.55;max-width:780px;}
+.intro-text strong{color:var(--text);font-weight:500;}
+.intro-hint{margin-top:10px;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px;}
+.hint-pill{background:var(--s2);border:1px solid var(--border);color:var(--mid);padding:2px 8px;border-radius:4px;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:1fr 340px;}
+.cfg{min-height:calc(100vh - 54px);}
+.sum{background:var(--s1);border-left:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:54px;max-height:calc(100vh - 54px);overflow-y:auto;}
+
+/* STEPS BAR */
+.sbar{display:flex;align-items:center;padding:16px 24px;background:var(--s1);border-bottom:1px solid var(--border);gap:0;overflow-x:auto;}
+.sbar::-webkit-scrollbar{display:none;}
+.sitem{display:flex;align-items:center;gap:10px;flex:1;min-width:0;}
+.snum{width:34px;height:34px;border-radius:50%;background:var(--s2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:14px;color:var(--dim);flex-shrink:0;transition:all .2s;}
+.snum.act{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 0 16px var(--orange-glow);}
+.snum.done{background:var(--gdim);border-color:rgba(61,220,132,.4);color:var(--green);}
+.slbl{font-size:12px;color:var(--dim);line-height:1.25;min-width:0;}
+.slbl strong{display:block;font-size:13px;color:var(--mid);font-weight:600;font-family:var(--display);}
+.sitem.act .slbl strong{color:var(--text);}
+.sconn{width:20px;height:2px;background:var(--border);flex-shrink:0;margin:0 4px;}
+.sconn.done{background:rgba(61,220,132,.3);}
+
+/* BLOCKS */
+.block{padding:24px 26px;border-bottom:1px solid var(--border);transition:opacity .25s;}
+.block.locked{opacity:.3;pointer-events:none;}
+.bhead{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.bnum{width:30px;height:30px;border-radius:50%;background:var(--s2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:13px;color:var(--dim);flex-shrink:0;transition:all .2s;}
+.block.ablock .bnum{background:var(--orange);border-color:var(--orange);color:#fff;}
+.block.dblock .bnum{background:var(--gdim);border-color:rgba(61,220,132,.4);color:var(--green);}
+.btitle{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em;}
+.bsub{font-size:13px;color:var(--dim);margin-left:auto;font-family:'DM Mono',monospace;}
+
+/* 2-COL */
+.tcol{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* STUDIO CARDS */
+.scard{background:var(--s2);border:2px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;}
+.scard:hover{border-color:rgba(255,101,32,.3);background:var(--s3);}
+.scard.act{border-color:var(--orange);background:var(--s3);}
+.scard input[type=radio]{display:none;}
+
+.scard-photo{height:120px;border-radius:10px;margin-bottom:14px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px 12px;cursor:pointer;transition:transform .15s;}
+.scard-photo:hover{transform:scale(1.01);}
+.scard-photo.s3-ph{background:linear-gradient(135deg,#1e3a5f 0%,#2c4f7c 50%,#3a6ba5 100%);}
+.scard-photo.s1-ph{background:linear-gradient(135deg,#3d1a0a 0%,#6b2f12 50%,#a04920 100%);}
+.scard-photo::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.15) 0%,transparent 60%);}
+.photo-btn{position:relative;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:11px;padding:5px 10px;border-radius:6px;font-family:'DM Mono',monospace;letter-spacing:.04em;display:flex;align-items:center;gap:5px;}
+
+.ctag{display:inline-flex;align-items:center;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:4px;margin-bottom:10px;font-weight:500;width:fit-content;}
+.ts3{background:var(--bdim);color:var(--blue);border:1px solid rgba(100,160,255,.22);}
+.ts1{background:var(--orange-dim);color:var(--orange);border:1px solid var(--orange-glow);}
+.cname{font-family:'DM Sans',sans-serif;font-weight:700;font-size:22px;margin-bottom:4px;letter-spacing:-.02em;line-height:1.1;}
+.csub{font-size:13px;color:var(--mid);margin-bottom:16px;font-weight:500;}
+.cspecs{display:flex;flex-direction:column;gap:10px;flex:1;}
+.spec{display:flex;flex-direction:column;gap:2px;}
+.speclbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);font-family:'DM Mono',monospace;font-weight:500;}
+.specval{font-size:13.5px;color:var(--text);font-weight:500;line-height:1.35;}
+.cprice{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
+.cplbl{font-size:10px;font-family:'DM Mono',monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px;}
+.cpamt{font-family:var(--display);font-weight:800;font-size:22px;color:var(--mid);letter-spacing:-.02em;}
+.cpunit{font-size:12px;color:var(--dim);font-family:'DM Mono',monospace;margin-left:3px;}
+.scard.act .cpamt{color:var(--orange);}
+
+/* FORMAT CARDS */
+.fcard{background:var(--s2);border:2px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:8px;}
+.fcard:hover{border-color:rgba(255,101,32,.3);background:var(--s3);}
+.fcard.act{border-color:var(--orange);background:var(--s3);}
+.fcard input[type=radio]{display:none;}
+.fcard-head{display:flex;align-items:center;gap:10px;}
+.ficon{width:42px;height:42px;background:var(--s3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.fcard.act .ficon{background:var(--orange-dim);}
+.fname{font-family:'DM Sans',sans-serif;font-weight:700;font-size:20px;letter-spacing:-.02em;}
+.fdesc{font-size:13px;color:var(--mid);line-height:1.5;flex:1;}
+.fprow{display:flex;align-items:baseline;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--border);}
+.fpamt{font-family:var(--display);font-weight:800;font-size:24px;color:var(--mid);letter-spacing:-.02em;}
+.fcard.act .fpamt{color:var(--orange);}
+.fplbl{font-size:12px;color:var(--dim);}
+
+/* COUNTER */
+.crow{background:var(--s2);border:2px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:16px;}
+.cinfo{flex:1;}
+.ctitle{font-family:'DM Sans',sans-serif;font-weight:700;font-size:17px;margin-bottom:3px;letter-spacing:-.01em;}
+.csinfo{font-size:13px;color:var(--mid);}
+.cctrl{display:flex;align-items:center;gap:14px;}
+.cbtn{width:40px;height:40px;border-radius:50%;border:2px solid var(--border);background:var(--s3);color:var(--text);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1;-webkit-tap-highlight-color:transparent;}
+.cbtn:hover:not(:disabled){border-color:var(--orange);color:var(--orange);background:var(--orange-dim);}
+.cbtn:active:not(:disabled){transform:scale(0.95);}
+.cbtn:disabled{opacity:.2;cursor:not-allowed;}
+.cval{font-family:var(--display);font-weight:800;font-size:32px;min-width:42px;text-align:center;color:var(--orange);letter-spacing:-.02em;}
+.micnote{margin-top:12px;padding:11px 15px;background:var(--orange-dim);border:1px solid var(--orange-glow);border-radius:10px;font-size:13.5px;color:var(--orange);display:none;font-weight:500;}
+
+/* PIZZA BONUS */
+.pizza-bonus{margin-top:12px;padding:12px 15px;background:var(--gdim);border:1px solid rgba(61,220,132,.35);border-radius:10px;display:none;align-items:center;gap:10px;}
+.pizza-bonus.on{display:flex;}
+.pizza-emoji{font-size:24px;flex-shrink:0;}
+.pizza-text{flex:1;}
+.pizza-title{font-family:var(--display);font-weight:700;font-size:14px;color:var(--green);line-height:1.2;margin-bottom:2px;}
+.pizza-sub{font-size:12px;color:var(--mid);}
+
+/* OPTIONS */
+.olist{display:flex;flex-direction:column;gap:8px;}
+.oglbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px;padding-left:2px;font-weight:500;}
+.oglbl:first-child{margin-top:0;}
+.oitem{background:var(--s2);border:2px solid var(--border);border-radius:11px;padding:13px 15px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;position:relative;}
+.oitem:hover:not(.lkd){border-color:rgba(255,101,32,.3);background:var(--s3);}
+.oitem.ck{border-color:var(--orange);background:var(--s3);}
+.oitem.lkd{opacity:.35;cursor:not-allowed;}
+.oitem input[type=checkbox]{display:none;}
+.ochk{width:22px;height:22px;border-radius:5px;border:2px solid var(--mid);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.oitem.ck .ochk{background:var(--orange);border-color:var(--orange);}
+.ochk svg{display:none;width:13px;height:13px;}
+.oitem.ck .ochk svg{display:block;}
+.obody{flex:1;min-width:0;}
+.oname{font-size:14.5px;font-weight:600;margin-bottom:2px;display:flex;align-items:center;gap:6px;}
+.onote{font-size:12px;color:var(--dim);line-height:1.35;}
+
+/* ? HELP ICON */
+.help{width:18px;height:18px;border-radius:50%;background:var(--s3);color:var(--mid);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:help;flex-shrink:0;transition:all .15s;font-family:var(--display);position:relative;}
+.help:hover{background:var(--orange);color:#fff;border-color:var(--orange);}
+.oitem.ck .help{background:var(--orange-dim);color:var(--orange);border-color:var(--orange-glow);}
+.oitem.ck .help:hover{background:var(--orange);color:#fff;}
+.help[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#0a0a0a;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-size:12px;font-weight:400;line-height:1.5;width:280px;max-width:85vw;white-space:normal;text-align:left;opacity:0;pointer-events:none;transition:opacity .15s;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.6);font-family:'DM Sans',sans-serif;}
+.help[data-tip]::before{content:'';position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#0a0a0a;opacity:0;transition:opacity .15s;pointer-events:none;z-index:201;}
+.help:hover[data-tip]::after,.help:hover[data-tip]::before,.help.show[data-tip]::after,.help.show[data-tip]::before{opacity:1;}
+
+.obadge{font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid;flex-shrink:0;white-space:nowrap;font-weight:500;}
+.bs1{color:var(--orange);border-color:var(--orange-glow);background:var(--orange-dim);}
+.bs3{color:var(--blue);border-color:rgba(100,160,255,.22);background:var(--bdim);}
+.bincl{color:var(--green);border-color:rgba(61,220,132,.28);background:var(--gdim);}
+.oprice{font-family:'DM Mono',monospace;font-size:13.5px;color:var(--mid);flex-shrink:0;white-space:nowrap;font-weight:500;}
+.oitem.ck .oprice{color:var(--orange);font-weight:600;}
+
+/* CONCEPTION */
+.concard{background:var(--s2);border:2px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s;}
+.concard.on{border-color:var(--orange);}
+.contog{padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+.conname{font-family:'DM Sans',sans-serif;font-weight:700;font-size:16px;flex:1;letter-spacing:-.01em;display:flex;align-items:center;gap:6px;}
+.conprow{display:flex;align-items:center;gap:8px;}
+.conori{font-family:'DM Mono',monospace;font-size:12px;color:var(--dim);text-decoration:line-through;}
+.conamt{font-family:'DM Mono',monospace;font-size:15px;color:var(--orange);font-weight:500;}
+.conbody{font-size:13px;color:var(--mid);line-height:1.55;padding:0 18px 16px;display:none;}
+.concard.on .conbody{display:block;}
+.sw{width:46px;height:25px;background:var(--s3);border:1.5px solid var(--border);border-radius:13px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.sw.on{background:var(--orange);border-color:var(--orange);}
+.swdot{position:absolute;width:17px;height:17px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.sw.on .swdot{transform:translateX(21px);}
+
+/* SUMMARY */
+.stop{padding:22px 20px 18px;border-bottom:1px solid var(--border);}
+.stlbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-bottom:6px;font-weight:500;}
+.stamt{font-family:var(--display);font-weight:800;font-size:42px;color:var(--orange);letter-spacing:-.025em;line-height:1;margin-bottom:10px;}
+.sttcrow{display:flex;justify-content:space-between;font-size:14px;color:var(--mid);margin-bottom:3px;}
+.sttcrow strong{color:var(--text);font-weight:600;}
+.stvarow{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);}
+.spkbox{margin-top:14px;background:var(--gdim);border:1px solid rgba(61,220,132,.22);border-radius:10px;padding:11px 14px;display:none;}
+.spkbox.on{display:block;}
+.spktit{font-family:var(--display);font-weight:700;font-size:12px;color:var(--green);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.spkrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mid);margin-bottom:3px;}
+.spkrow strong{font-family:'DM Mono',monospace;color:var(--green);font-weight:600;}
+.slines{padding:16px 20px;flex:1;}
+.slh{font-family:var(--display);font-weight:700;font-size:13px;color:var(--mid);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+.sline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);}
+.sline:last-child{border-bottom:none;}
+.sln{font-size:13px;color:var(--mid);flex:1;line-height:1.35;display:flex;align-items:center;gap:5px;}
+.slp{font-family:'DM Mono',monospace;font-size:13px;color:var(--text);flex-shrink:0;font-weight:500;}
+.sline.base .sln{color:var(--text);font-weight:500;}
+.sline.base .slp{color:var(--text);font-weight:600;}
+.sline.free .slp{color:var(--green);}
+.sline.struck .slp{text-decoration:line-through;color:var(--dim);}
+.sline.disc .slp{color:var(--green);}
+.sempty{padding:40px 20px;text-align:center;color:var(--dim);font-size:13.5px;}
+.sempty span{font-size:36px;display:block;margin-bottom:12px;opacity:.4;}
+
+/* Small help in summary */
+.sln .help{width:14px;height:14px;font-size:9px;}
+
+/* MODAL PHOTOS */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:500;padding:20px;}
+.modal.on{display:flex;}
+.modal-content{background:var(--s1);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;position:relative;}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--s2);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.modal-close:hover{background:var(--orange);border-color:var(--orange);color:#fff;}
+.modal-title{font-family:var(--display);font-weight:800;font-size:24px;margin-bottom:6px;letter-spacing:-.02em;}
+.modal-sub{font-size:14px;color:var(--mid);margin-bottom:22px;}
+.modal-photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mphoto{aspect-ratio:4/3;border-radius:10px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.4);font-size:11px;font-family:'DM Mono',monospace;text-align:center;padding:10px;border:1px dashed rgba(255,255,255,.15);}
+.mphoto.s3{background:linear-gradient(135deg,#1e3a5f 0%,#2c4f7c 100%);}
+.mphoto.s1{background:linear-gradient(135deg,#3d1a0a 0%,#6b2f12 100%);}
+
+/* MOBILE */
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;}
+  .sum{position:fixed;bottom:0;left:0;right:0;top:auto;max-height:60vh;border-left:none;border-top:1px solid var(--border);z-index:90;transform:translateY(calc(100% - 120px));transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.6);}
+  .sum.expanded{transform:translateY(0);}
+  .sum::before{content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);width:38px;height:4px;background:var(--dim);border-radius:2px;}
+  .sum-handle{padding:16px 20px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .stop{padding-top:10px;}
+  .cfg{padding-bottom:140px;}
+  .sbar{padding:12px 16px;}
+  .slbl{display:none;}
+  .sitem{flex:0;}
+  .sconn{width:12px;}
+  .block{padding:20px 18px;}
+  .intro{padding:18px 20px;}
+  .intro-title{font-size:20px;}
+  .tcol{grid-template-columns:1fr;gap:12px;}
+  .btitle{font-size:17px;}
+  .cname{font-size:20px;}
+  .stamt{font-size:36px;}
+  .modal-content{padding:20px;}
+  .modal-photos{grid-template-columns:1fr;}
+  header{padding:0 18px;}
+  .htitle{display:none;}
+}
+@media (max-width:480px){
+  .oitem{padding:11px 13px;gap:10px;}
+  .oname{font-size:13.5px;}
+  .crow{padding:14px 16px;}
+  .cval{font-size:28px;}
+  .help[data-tip]::after{width:240px;font-size:11px;padding:9px 12px;}
+}
+
+/* MOBILE SUMMARY COMPACT */
+@media (max-width:900px){
+  .sum-mobile-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 4px 0;}
+  .sum-mobile-total{font-family:var(--display);font-weight:800;font-size:28px;color:var(--orange);letter-spacing:-.02em;line-height:1;}
+  .sum-mobile-label{font-size:11px;color:var(--dim);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em;}
+  .sum-mobile-toggle{background:var(--s2);border:1px solid var(--border);color:var(--mid);padding:6px 12px;border-radius:20px;font-size:11px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;gap:5px;}
+}
+@media (min-width:901px){
+  .sum-handle,.sum-mobile-topline{display:none;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LUMIIA</div>
+  <div class="logo-sep">—</div>
+  <div class="htitle">Studios</div>
+  <span class="draft">brouillon v3</span>
+</header>
+
+<div class="layout">
+<div class="cfg">
+
+  <!-- INTRO -->
+  <div class="intro">
+    <div class="intro-title">Devis <span>Podcast</span> en ligne — comment ça marche&nbsp;?</div>
+    <div class="intro-text">
+      Configurez votre podcast <strong>en 5 étapes simples</strong>. Choisissez votre studio, votre format d'enregistrement, le nombre de participants, puis ajoutez les options qui vous intéressent. Le tarif s'affiche <strong>en temps réel</strong> à mesure que vous sélectionnez — pas de surprise, pas de devis flou.
+    </div>
+    <div class="intro-hint">
+      <span class="hint-pill">?</span>
+      <span>Survolez les points d'interrogation pour afficher le détail de chaque option.</span>
+    </div>
+  </div>
+
+  <!-- STEPS BAR -->
+  <div class="sbar">
+    <div class="sitem act" id="si1"><div class="snum act" id="sn1">1</div><div class="slbl"><strong>Studio</strong>Espace &amp; équipement</div></div>
+    <div class="sconn" id="sc1"></div>
+    <div class="sitem" id="si2"><div class="snum" id="sn2">2</div><div class="slbl"><strong>Enregistrement</strong>Live ou Édité</div></div>
+    <div class="sconn" id="sc2"></div>
+    <div class="sitem" id="si3"><div class="snum" id="sn3">3</div><div class="slbl"><strong>Participants</strong>Nombre &amp; micros</div></div>
+    <div class="sconn" id="sc3"></div>
+    <div class="sitem" id="si4"><div class="snum" id="sn4">4</div><div class="slbl"><strong>Options</strong>À la carte</div></div>
+    <div class="sconn" id="sc4"></div>
+    <div class="sitem" id="si5"><div class="snum" id="sn5">5</div><div class="slbl"><strong>Volume</strong>Épisodes &amp; conception</div></div>
+  </div>
+
+  <!-- BLOCK 1 : STUDIO -->
+  <div class="block ablock" id="b1">
+    <div class="bhead"><div class="bnum" id="bn1">1</div><div class="btitle">Choisissez votre studio</div></div>
+    <div class="tcol">
+
+      <label class="scard act" id="cs3">
+        <input type="radio" name="studio" value="s3" checked>
+        <div class="scard-photo s3-ph" onclick="event.preventDefault();event.stopPropagation();openPhotos('s3')">
+          <span class="photo-btn">📸 Voir les photos</span>
+        </div>
+        <span class="ctag ts3">Studio 3</span>
+        <div class="cname">Format Essentiel</div>
+        <div class="csub">Intime · Cocooning · Podcast table ronde</div>
+        <div class="cspecs">
+          <div class="spec"><div class="speclbl">Espace</div><div class="specval">14 m² · Acoustique pro</div></div>
+          <div class="spec"><div class="speclbl">Participants</div><div class="specval">1 à 4 personnes</div></div>
+          <div class="spec"><div class="speclbl">Caméras</div><div class="specval">3 caméras fixes · Auto-switch audio</div></div>
+          <div class="spec"><div class="speclbl">Audio</div><div class="specval">2 micros dynamiques inclus</div></div>
+          <div class="spec"><div class="speclbl">Technicien</div><div class="specval">Installation + disponible sur appel</div></div>
+          <div class="spec"><div class="speclbl">Accueil</div><div class="specval">Café, thé, eau · Bar adjacent</div></div>
+        </div>
+        <div class="cprice"><div class="cplbl">À partir de</div><span class="cpamt" id="s3fp">150 €</span><span class="cpunit">HT / épisode</span></div>
+      </label>
+
+      <label class="scard" id="cs1">
+        <input type="radio" name="studio" value="s1">
+        <div class="scard-photo s1-ph" onclick="event.preventDefault();event.stopPropagation();openPhotos('s1')">
+          <span class="photo-btn">📸 Voir les photos</span>
+        </div>
+        <span class="ctag ts1">Studio 1</span>
+        <div class="cname">Format Émission</div>
+        <div class="csub">Scénique · Professionnel · Podcast broadcast</div>
+        <div class="cspecs">
+          <div class="spec"><div class="speclbl">Espace</div><div class="specval">70 m² · Hauteur 3,5 m · Fond vert 6 m</div></div>
+          <div class="spec"><div class="speclbl">Participants</div><div class="specval">1 à 20 personnes</div></div>
+          <div class="spec"><div class="speclbl">Caméras</div><div class="specval">2 PTZ motorisées + 2 caméras fixes</div></div>
+          <div class="spec"><div class="speclbl">Audio</div><div class="specval">4 micros dynamiques · Console Wing 32 pistes</div></div>
+          <div class="spec"><div class="speclbl">Technicien</div><div class="specval">Réalisateur en régie · Titrage &amp; PIP inclus</div></div>
+          <div class="spec"><div class="speclbl">Accueil</div><div class="specval">Café, thé, eau · Bar adjacent</div></div>
+        </div>
+        <div class="cprice"><div class="cplbl">À partir de</div><span class="cpamt" id="s1fp">260 €</span><span class="cpunit">HT / épisode</span></div>
+      </label>
+
+    </div>
+  </div>
+
+  <!-- BLOCK 2 : FORMAT -->
+  <div class="block locked" id="b2">
+    <div class="bhead"><div class="bnum" id="bn2">2</div><div class="btitle">Format d'enregistrement</div></div>
+    <div class="tcol">
+      <label class="fcard act" id="clive">
+        <input type="radio" name="format" value="live" checked>
+        <div class="fcard-head">
+          <div class="ficon">⚡</div>
+          <div class="fname">Live</div>
+        </div>
+        <div class="fdesc">Enregistrement direct, livraison immédiate. <strong style="color:var(--text)">Aucun montage</strong> — les erreurs restent dans le fichier final.</div>
+        <div class="fprow"><div class="fpamt" id="plive">150 €</div><div class="fplbl">HT / épisode</div></div>
+      </label>
+      <label class="fcard" id="cedite">
+        <input type="radio" name="format" value="edite">
+        <div class="fcard-head">
+          <div class="ficon">✂️</div>
+          <div class="fname">Édité</div>
+        </div>
+        <div class="fdesc"><strong style="color:var(--text)">Micro-montage inclus</strong>. Erreurs, lapsus et silences supprimés. Livraison sous 48–72 h.</div>
+        <div class="fprow"><div class="fpamt" id="pedite">210 €</div><div class="fplbl">HT / épisode</div></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- BLOCK 3 : PARTICIPANTS -->
+  <div class="block locked" id="b3">
+    <div class="bhead"><div class="bnum" id="bn3">3</div><div class="btitle">Nombre de participants</div></div>
+    <div class="crow">
+      <div class="cinfo">
+        <div class="ctitle">Intervenants au micro</div>
+        <div class="csinfo" id="cinfo">2 micros dynamiques inclus · 4 personnes max</div>
+      </div>
+      <div class="cctrl">
+        <button class="cbtn" onclick="chP(-1)">−</button>
+        <div class="cval" id="pval">2</div>
+        <button class="cbtn" onclick="chP(1)">+</button>
+      </div>
+    </div>
+    <div class="micnote" id="micnote"></div>
+  </div>
+
+  <!-- BLOCK 4 : OPTIONS -->
+  <div class="block locked" id="b4">
+    <div class="bhead"><div class="bnum" id="bn4">4</div><div class="btitle">Options à la carte</div></div>
+    <div class="olist">
+
+      <div class="oglbl">Production</div>
+
+      <label class="oitem lkd" id="omontage">
+        <input type="checkbox" id="cm"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Micro-montage <span class="help" data-tip="Nous nettoyons votre enregistrement : suppression des erreurs, lapsus, hésitations et silences longs. Environ 1 heure de travail par épisode. Livraison sous 48 à 72 heures après la session.">?</span></div>
+          <div class="onote">Couper erreurs, lapsus, silences longs (~1 h de travail)</div>
+        </div>
+        <span class="obadge bincl" id="mb" style="display:none">Inclus</span>
+        <div class="oprice" id="mp">+ 60 €</div>
+      </label>
+
+      <label class="oitem" id="omp3" style="display:none">
+        <input type="checkbox" id="cmp3"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Export .mp3 <span class="help" data-tip="Fichier audio seul extrait du master vidéo. Idéal pour diffusion sur les plateformes audio (Apple Podcasts, Google Podcasts, Spotify). Format standard 192 kbps, stéréo.">?</span></div>
+          <div class="onote">Extraction audio depuis le master .mp4</div>
+        </div>
+        <span class="obadge bs3">Studio 3</span><div class="oprice">+ 15 €</div>
+      </label>
+
+      <label class="oitem" id="oiso" style="display:none">
+        <input type="checkbox" id="ciso"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Export ISO multi-caméras <span class="help" data-tip="Chaque caméra est enregistrée dans un fichier séparé, permettant de refaire le montage vidéo vous-même ou de fournir les rushes bruts à un monteur. Nécessite un SSD USB-C fourni par vos soins (500 Go minimum recommandé).">?</span></div>
+          <div class="onote">Fichiers séparés par caméra — SSD client requis</div>
+        </div>
+        <span class="obadge bs1">Studio 1</span><div class="oprice">+ 60 €</div>
+      </label>
+
+      <label class="oitem" id="ors">
+        <input type="checkbox" id="crs"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Clips courts Réseaux Sociaux × 2 <span class="help" data-tip="Nous produisons 2 extraits courts de votre épisode (Reels Instagram, TikTok, Shorts YouTube) d'environ 60 secondes chacun, au format vertical 9:16, avec sous-titres animés intégrés. Idéal pour promouvoir chaque épisode.">?</span></div>
+          <div class="onote">Reels / Shorts ~60 s · sous-titres animés inclus</div>
+        </div>
+        <div class="oprice">+ 80 €</div>
+      </label>
+
+      <div class="oglbl">Diffusion</div>
+
+      <label class="oitem" id="oup">
+        <input type="checkbox" id="cup"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Upload plateforme <span class="help" data-tip="Nous mettons en ligne votre épisode sur la plateforme de votre choix (YouTube, Facebook, Twitch ou autre serveur RTMP). Votre compte doit être créé et configuré au préalable, vous nous fournissez les accès.">?</span></div>
+          <div class="onote">YouTube · Facebook · Twitch · autre RTMP — compte client configuré</div>
+        </div>
+        <div class="oprice">+ 30 €</div>
+      </label>
+
+      <label class="oitem" id="oth">
+        <input type="checkbox" id="cth"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Vignette thumbnail <span class="help" data-tip="Création d'une vignette personnalisée pour votre épisode (1280×720 px), aux couleurs et à la charte graphique de votre marque. Comprend le titre de l'épisode, une photo ou illustration, et le branding.">?</span></div>
+          <div class="onote">Visuel personnalisé aux couleurs du client</div>
+        </div>
+        <div class="oprice">+ 50 €</div>
+      </label>
+
+      <label class="oitem" id="ols">
+        <input type="checkbox" id="cls"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Diffusion simultanée en direct <span class="help" data-tip="Votre épisode est diffusé en direct sur jusqu'à 3 plateformes en simultané (YouTube Live, Facebook Live, Twitch ou RTMP custom). Les spectateurs peuvent regarder l'enregistrement en temps réel. Vous nous fournissez les clés stream à l'avance.">?</span></div>
+          <div class="onote">Jusqu'à 3 plateformes · clés stream fournies par le client</div>
+        </div>
+        <div class="oprice">+ 40 €</div>
+      </label>
+
+      <label class="oitem" id="oinv" style="display:none">
+        <input type="checkbox" id="cinv"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Invité distant SRT <span class="help" data-tip="Un intervenant peut participer à distance via un flux vidéo SRT (protocole broadcast professionnel, qualité supérieure à Zoom). Il installe l'app gratuite Larix Broadcaster sur son smartphone ou utilise OBS. Connexion fibre recommandée des deux côtés.">?</span></div>
+          <div class="onote">Intervenant à distance intégré en temps réel</div>
+        </div>
+        <span class="obadge bs1">Studio 1</span><div class="oprice">+ 50 €</div>
+      </label>
+
+      <div class="oglbl">Équipements &amp; accompagnement</div>
+
+      <label class="oitem" id="opro">
+        <input type="checkbox" id="cpro"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Prompteur <span class="help" data-tip="Nous installons et paramétrons un prompteur professionnel sur le plateau (tablette + rig). Vous nous fournissez votre script via Google Drive à l'avance — nous le chargeons et testons la vitesse de défilement avec vous avant l'enregistrement.">?</span></div>
+          <div class="onote">Installation + paramétrage · Script via Google Drive</div>
+        </div>
+        <div class="oprice">+ 45 €</div>
+      </label>
+
+      <label class="oitem" id="ocoa">
+        <input type="checkbox" id="ccoa"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Coaching éditorial pré-session <span class="help" data-tip="30 minutes avec un de nos réalisateurs avant l'enregistrement : structure de l'épisode, préparation des questions, gestion du timing, conseils de posture et de diction face caméra. Particulièrement recommandé pour les primo-podcasteurs.">?</span></div>
+          <div class="onote">30 min · Structure, questions, timing</div>
+        </div>
+        <div class="oprice">+ 80 €</div>
+      </label>
+
+      <label class="oitem" id="ofond" style="display:none">
+        <input type="checkbox" id="cfond"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="obody">
+          <div class="oname">Fond virtuel chromakey <span class="help" data-tip="Le fond vert est remplacé en direct par une image ou une vidéo de votre choix (décor virtuel, logo animé, environnement fictif). Calibration éclairage + keyer GoStream en temps réel. Fichier fourni par vos soins à l'avance (résolution minimum 1920×1080).">?</span></div>
+          <div class="onote">Calibration + keyer live · Fichier fourni par le client</div>
+        </div>
+        <span class="obadge bs1">Studio 1</span><div class="oprice">+ 90 €</div>
+      </label>
+
+    </div>
+  </div>
+
+  <!-- BLOCK 5 : VOLUME + CONCEPTION -->
+  <div class="block locked" id="b5">
+    <div class="bhead"><div class="bnum" id="bn5">5</div><div class="btitle">Volume et conception</div></div>
+
+    <div class="crow" style="margin-bottom:14px">
+      <div class="cinfo">
+        <div class="ctitle">Nombre d'épisodes commandés</div>
+        <div class="csinfo" id="ephint">À partir de 10 épisodes, le 11ème est offert 🍕</div>
+      </div>
+      <div class="cctrl">
+        <button class="cbtn" onclick="chEp(-1)">−</button>
+        <div class="cval" id="epval" style="color:var(--text)">1</div>
+        <button class="cbtn" onclick="chEp(1)">+</button>
+      </div>
+    </div>
+
+    <div class="pizza-bonus" id="pizzabonus">
+      <div class="pizza-emoji">🍕</div>
+      <div class="pizza-text">
+        <div class="pizza-title">+1 épisode offert</div>
+        <div class="pizza-sub" id="pizzasub">11 épisodes livrés pour 10 commandés</div>
+      </div>
+    </div>
+
+    <div class="concard" id="concard" style="margin-top:14px">
+      <div class="contog" onclick="togCon()">
+        <div class="ochk" id="conchk" style="border-color:var(--mid)"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="conname">Phase 1 — Conception du format <span class="help" data-tip="Travail de création du format de votre podcast : cadrage éditorial, structure des séquences, création de l'identité sonore (jingle intro/outro), éléments graphiques (générique vidéo, vignette), setup plateau fixe et enregistrement d'un épisode pilote. Facturé une seule fois au lancement de votre podcast.">?</span></div>
+        <div class="conprow">
+          <span class="conori" id="conori" style="display:none">950 €</span>
+          <span class="conamt" id="conamt">950 €</span>
+        </div>
+        <div class="sw" id="consw"><div class="swdot"></div></div>
+      </div>
+      <div class="conbody">
+        <strong style="color:var(--text);font-weight:500">Ce qui est inclus :</strong><br>
+        • Cadrage éditorial · Format d'émission · Ordre des séquences<br>
+        • Identité sonore : jingle intro/outro, habillage musical<br>
+        • Éléments graphiques : générique vidéo, vignette podcast<br>
+        • Setup plateau fixe : caméras, lumière, décor<br>
+        • Enregistrement d'un épisode pilote<br><br>
+        <em style="color:var(--green)">💡 Peut être offert dans le cadre d'un partenariat fondateur.</em>
+        <div id="fondrow" style="display:none;margin-top:12px">
+          <label class="oitem" id="ofond2">
+            <input type="checkbox" id="cfond2"><div class="ochk"><svg viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="obody">
+              <div class="oname">Partenaire fondateur <span class="help" data-tip="Offre spéciale pour les premiers clients qui nous font confiance. La Phase 1 (conception du format, 950 €) est entièrement offerte en échange de votre rôle de partenaire fondateur, qui inspire et rassure les futurs clients.">?</span></div>
+              <div class="onote">La conception est offerte — déduite du total</div>
+            </div>
+            <div class="oprice" style="color:var(--green)">− 950 €</div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SUMMARY -->
+<div class="sum" id="sum">
+  <div class="sum-handle" onclick="toggleSum()">
+    <div class="sum-mobile-topline">
+      <div>
+        <div class="sum-mobile-label">Total HT</div>
+        <div class="sum-mobile-total" id="smt">0 €</div>
+      </div>
+      <button class="sum-mobile-toggle">Détail ▲</button>
+    </div>
+  </div>
+  <div class="stop">
+    <div class="stlbl">Total HT</div>
+    <div class="stamt" id="sht">0 €</div>
+    <div class="sttcrow"><span>Total TTC</span><strong id="sttc">0 €</strong></div>
+    <div class="stvarow"><span>dont TVA 20 %</span><span id="stva">0 €</span></div>
+    <div class="spkbox" id="pkbox">
+      <div class="spktit">🍕 Pack annuel fidélité</div>
+      <div class="spkrow"><span>Prix / épisode</span><strong id="pkunit">—</strong></div>
+      <div class="spkrow"><span>Bonus</span><strong id="pkbonus">+1 épisode offert</strong></div>
+    </div>
+  </div>
+  <div class="slines" id="slines">
+    <div class="sempty"><span>🎙️</span>Sélectionnez un studio<br>pour commencer</div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL PHOTOS -->
+<div class="modal" id="modal" onclick="if(event.target===this)closePhotos()">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closePhotos()">×</button>
+    <div class="modal-title" id="mtitle">Studio</div>
+    <div class="modal-sub" id="msub">Aperçu du studio</div>
+    <div class="modal-photos" id="mphotos"></div>
+    <div style="margin-top:18px;padding:12px;background:var(--s2);border-radius:8px;font-size:12px;color:var(--dim);text-align:center;font-family:'DM Mono',monospace;">
+      📷 Photos à ajouter ici dans la version finale
+    </div>
+  </div>
+</div>
+
+<script>
+const ST={studio:'s3',format:'live',p:2,ep:1,con:false,fond:false};
+const BASE={s3:{live:150,edite:210},s1:{live:260,edite:360}};
+const OP={m:60,mp3:15,iso:60,rs:80,up:30,th:50,ls:40,inv:50,pro:45,coa:80,fond:90};
+const fmt=n=>(n<0?'\u2212':'')+Math.abs(Math.round(n)).toLocaleString('fr-FR')+'\u00a0\u20ac';
+const pfmt=n=>(n>0?'+':'')+fmt(n);
+
+function micCost(){
+  if(ST.studio==='s3') return Math.max(0,ST.p-2)*12;
+  if(ST.p<=4) return 0; if(ST.p===5) return 20; return 40;
+}
+function micNote(){
+  const p=ST.p,s=ST.studio;
+  if(s==='s3'){const e=p-2;if(e<=0)return null;return e+' micro'+(e>1?'s':'')+' dynamique'+(e>1?'s':'')+' suppl\u00e9mentaire'+(e>1?'s':'')+' \u00b7 '+pfmt(e*12);}
+  if(p<=4)return null;
+  if(p===5)return '5\u1d49 intervenant \u00b7 micro sans fil \u00b7 +20\u00a0\u20ac';
+  return '6\u202f\u2013\u202f'+p+' intervenants \u00b7 2 micros sans fil partag\u00e9s \u00b7 +40\u00a0\u20ac';
+}
+function unlock(...ids){ids.forEach(id=>document.getElementById(id).classList.remove('locked'));}
+function dn(n){document.getElementById('sn'+n).classList.add('done');}
+function sc(n){const e=document.getElementById('sc'+n);if(e)e.classList.add('done');}
+function act(n){document.getElementById('sn'+n).classList.add('act');}
+function upSteps(){
+  const b2l=document.getElementById('b2').classList.contains('locked');
+  const b3l=document.getElementById('b3').classList.contains('locked');
+  const b4l=document.getElementById('b4').classList.contains('locked');
+  const b5l=document.getElementById('b5').classList.contains('locked');
+  [1,2,3,4,5].forEach(n=>{document.getElementById('sn'+n).classList.remove('act','done');const s=document.getElementById('sc'+n);if(s)s.classList.remove('done');});
+  if(!b2l&&b3l){dn(1);sc(1);act(2);}
+  else if(!b3l&&b4l){dn(1);dn(2);sc(1);sc(2);act(3);}
+  else if(!b4l&&b5l){[1,2,3].forEach(n=>{dn(n);sc(n);});act(4);}
+  else if(!b5l){[1,2,3,4].forEach(n=>{dn(n);sc(n);});act(5);}
+  else act(1);
+}
+
+function update(){
+  const s=ST.studio,f=ST.format;
+  document.getElementById('cs3').classList.toggle('act',s==='s3');
+  document.getElementById('cs1').classList.toggle('act',s==='s1');
+  document.getElementById('plive').textContent=fmt(BASE[s].live);
+  document.getElementById('pedite').textContent=fmt(BASE[s].edite);
+  document.getElementById('s3fp').textContent=fmt(BASE.s3.live);
+  document.getElementById('s1fp').textContent=fmt(BASE.s1.live);
+  document.getElementById('clive').classList.toggle('act',f==='live');
+  document.getElementById('cedite').classList.toggle('act',f==='edite');
+
+  const maxP=s==='s3'?4:20;
+  if(ST.p>maxP)ST.p=maxP;
+  document.getElementById('pval').textContent=ST.p;
+  document.getElementById('cinfo').textContent=s==='s3'?'2 micros dynamiques inclus \u00b7 4 personnes max':'4 micros dynamiques inclus \u00b7 20 personnes max';
+  const mn=micNote();
+  const mnel=document.getElementById('micnote');
+  if(mn){mnel.style.display='block';mnel.textContent=mn;}else mnel.style.display='none';
+
+  document.getElementById('omp3').style.display=s==='s3'?'flex':'none';
+  document.getElementById('oiso').style.display=s==='s1'?'flex':'none';
+  document.getElementById('oinv').style.display=s==='s1'?'flex':'none';
+  document.getElementById('ofond').style.display=s==='s1'?'flex':'none';
+
+  if(s==='s3'){['ciso','cinv','cfond'].forEach(id=>{const c=document.getElementById(id);if(c){c.checked=false;c.closest('.oitem').classList.remove('ck');}});}
+  else{const c=document.getElementById('cmp3');if(c){c.checked=false;c.closest('.oitem').classList.remove('ck');}}
+
+  const oel=document.getElementById('omontage'),cmel=document.getElementById('cm');
+  const mbd=document.getElementById('mb'),mpd=document.getElementById('mp');
+  if(f==='edite'){oel.classList.add('lkd');oel.classList.remove('ck');mbd.style.display='inline';mpd.style.display='none';cmel.checked=false;}
+  else{oel.classList.remove('lkd');mbd.style.display='none';mpd.style.display='block';}
+
+  document.getElementById('epval').textContent=ST.ep;
+  document.getElementById('epval').style.color=ST.ep>=10?'var(--green)':'var(--text)';
+  const hint=ST.ep>=10?'+1 \u00e9pisode offert \ud83c\udf55 (11 \u00e9pisodes livr\u00e9s)':'\u00c0 partir de 10 \u00e9pisodes, le 11\u1d49 est offert \ud83c\udf55';
+  document.getElementById('ephint').textContent=hint;
+
+  // Pizza bonus visual
+  const pb=document.getElementById('pizzabonus');
+  if(ST.ep>=10){
+    pb.classList.add('on');
+    document.getElementById('pizzasub').textContent=(ST.ep+1)+' \u00e9pisodes livr\u00e9s pour '+ST.ep+' command\u00e9s';
+  } else pb.classList.remove('on');
+
+  const cc=document.getElementById('concard'),csw=document.getElementById('consw'),cch=document.getElementById('conchk');
+  cc.classList.toggle('on',ST.con);csw.classList.toggle('on',ST.con);
+  cch.classList.toggle('ck',ST.con);cch.style.background=ST.con?'var(--orange)':'';cch.style.borderColor=ST.con?'var(--orange)':'var(--mid)';
+  document.getElementById('fondrow').style.display=ST.con?'block':'none';
+
+  // Conception price display (struck if fondateur)
+  const cori=document.getElementById('conori');
+  const camt=document.getElementById('conamt');
+  if(ST.con && ST.fond){
+    cori.style.display='inline';
+    camt.textContent='Offert';
+    camt.style.color='var(--green)';
+  } else {
+    cori.style.display='none';
+    camt.textContent='950 €';
+    camt.style.color='var(--orange)';
+  }
+
+  upSteps();
+  renderSum();
+}
+
+function renderSum(){
+  const s=ST.studio,f=ST.format,ep=ST.ep;
+  const base=BASE[s][f];
+  const mc=micCost();
+
+  const getCk=id=>{const c=document.getElementById(id);const o=c?.closest('.oitem');return c&&c.checked&&!o?.classList.contains('lkd');};
+  const fondCk=document.getElementById('cfond2');ST.fond=fondCk&&fondCk.checked;
+
+  let perEp=base+mc;
+  const opts=[['m',OP.m],['mp3',OP.mp3],['iso',OP.iso],['rs',OP.rs],['up',OP.up],['th',OP.th],['ls',OP.ls],['inv',OP.inv],['pro',OP.pro],['coa',OP.coa],['fond',OP.fond]];
+  const cbMap={m:'cm',mp3:'cmp3',iso:'ciso',rs:'crs',up:'cup',th:'cth',ls:'cls',inv:'cinv',pro:'cpro',coa:'ccoa',fond:'cfond'};
+  opts.forEach(([k,v])=>{if(getCk(cbMap[k]))perEp+=v;});
+
+  const epTot=perEp*ep;
+  const conVal=ST.con&&!ST.fond?950:0;
+  const grand=epTot+conVal;
+
+  const lines=[];
+  const sn=s==='s3'?'Studio 3 — Essentiel':'Studio 1 — Émission';
+  const fn=f==='live'?'Live':'Édité (micro-montage inclus)';
+  lines.push({n:sn+' · '+fn,p:base,cls:'base'});
+  if(f==='edite')lines.push({n:'Micro-montage <span class="help" data-tip="Inclus dans le format Édité : nous supprimons les erreurs et silences pendant la post-production.">?</span>',p:null,lbl:'Inclus',cls:'free',html:true});
+  if(mc>0){const mn=micNote();lines.push({n:mn.split('·')[0].trim(),p:mc});}
+
+  const onames={
+    m:{n:'Micro-montage',tip:'Nettoyage du fichier : erreurs, lapsus, silences longs supprimés.'},
+    mp3:{n:'Export .mp3',tip:'Fichier audio 192 kbps extrait du master vidéo.'},
+    iso:{n:'Export ISO multi-caméras',tip:'Fichiers séparés par caméra sur SSD client.'},
+    rs:{n:'Clips RS × 2 (sous-titres inclus)',tip:'2 extraits courts 9:16 avec sous-titres animés.'},
+    up:{n:'Upload plateforme',tip:'Mise en ligne sur YouTube, Facebook, Twitch ou RTMP.'},
+    th:{n:'Vignette thumbnail',tip:'Visuel 1280×720 personnalisé aux couleurs du client.'},
+    ls:{n:'Diffusion live simultanée',tip:'Diffusion en direct sur jusqu\'à 3 plateformes.'},
+    inv:{n:'Invité distant SRT',tip:'Intervenant à distance via flux SRT temps réel.'},
+    pro:{n:'Prompteur',tip:'Installation + paramétrage avec script fourni.'},
+    coa:{n:'Coaching éditorial',tip:'30 min de préparation avec un réalisateur.'},
+    fond:{n:'Fond virtuel chromakey',tip:'Fond vert remplacé en direct par média client.'}
+  };
+  opts.forEach(([k,v])=>{if(getCk(cbMap[k])){const o=onames[k];lines.push({n:o.n+' <span class="help" data-tip="'+o.tip+'">?</span>',p:v,html:true});}});
+
+  if(ep>1){lines.push({n:'— sous-total / épisode',p:perEp,cls:'base'});lines.push({n:'× '+ep+' épisodes',p:epTot});}
+  if(ep>=10)lines.push({n:'🍕 +1 épisode offert',p:null,lbl:'Bonus',cls:'free'});
+
+  if(ST.con){lines.push({n:'Phase 1 — Conception du format <span class="help" data-tip="Création du format podcast : cadrage éditorial, identité sonore, éléments graphiques, setup plateau, épisode pilote. Facturé une fois au lancement.">?</span>',p:950,cls:ST.fond?'struck':'',html:true});if(ST.fond)lines.push({n:'Partenaire fondateur (offert)',p:-950,cls:'free'});}
+
+  document.getElementById('slines').innerHTML='<div class="slh">Détail de votre sélection</div>'+lines.map(l=>{
+    const pd=l.lbl?l.lbl:(l.cls==='base'?fmt(l.p):(l.cls==='disc'||l.cls==='free'?(l.p<0?'−'+fmt(Math.abs(l.p)):fmt(l.p)):pfmt(l.p)));
+    const nameHtml=l.html?l.n:l.n;
+    return`<div class="sline ${l.cls||''}"><span class="sln">${nameHtml}</span><span class="slp">${l.lbl||pd}</span></div>`;
+  }).join('');
+
+  const tva=Math.round(grand*.2);
+  document.getElementById('sht').textContent=fmt(grand);
+  document.getElementById('stva').textContent=fmt(tva);
+  document.getElementById('sttc').textContent=fmt(grand+tva);
+  document.getElementById('smt').textContent=fmt(grand);
+  const pk=document.getElementById('pkbox');
+  if(ep>=10){
+    pk.classList.add('on');
+    document.getElementById('pkunit').textContent=fmt(perEp);
+  } else pk.classList.remove('on');
+}
+
+// EVENTS
+document.querySelectorAll('input[name=studio]').forEach(r=>r.addEventListener('change',e=>{ST.studio=e.target.value;unlock('b2','b3','b4','b5');update();}));
+document.querySelectorAll('input[name=format]').forEach(r=>r.addEventListener('change',e=>{ST.format=e.target.value;unlock('b3','b4','b5');update();}));
+
+function bindO(oid,cid){
+  const el=document.getElementById(oid);if(!el)return;
+  el.addEventListener('click',function(e){
+    if(e.target.classList.contains('help'))return;
+    if(this.classList.contains('lkd'))return;
+    const cb=document.getElementById(cid);cb.checked=!cb.checked;
+    this.classList.toggle('ck',cb.checked);update();
+  });
+}
+[['omontage','cm'],['omp3','cmp3'],['oiso','ciso'],['ors','crs'],['oup','cup'],['oth','cth'],['ols','cls'],['oinv','cinv'],['opro','cpro'],['ocoa','ccoa'],['ofond','cfond'],['ofond2','cfond2']].forEach(([o,c])=>bindO(o,c));
+
+// Prevent help icon click from propagating
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('help')){
+    e.stopPropagation();
+    // Mobile: toggle show class
+    if(window.innerWidth<=900){
+      document.querySelectorAll('.help.show').forEach(h=>{if(h!==e.target)h.classList.remove('show');});
+      e.target.classList.toggle('show');
+    }
+  } else {
+    document.querySelectorAll('.help.show').forEach(h=>h.classList.remove('show'));
+  }
+});
+
+function chP(d){const mx=ST.studio==='s3'?4:20;ST.p=Math.max(1,Math.min(mx,ST.p+d));unlock('b4','b5');update();}
+function chEp(d){ST.ep=Math.max(1,Math.min(24,ST.ep+d));update();}
+function togCon(){ST.con=!ST.con;if(!ST.con){ST.fond=false;const c=document.getElementById('cfond2');if(c){c.checked=false;document.getElementById('ofond2')?.classList.remove('ck');}}update();}
+
+// Photos modal
+function openPhotos(s){
+  const m=document.getElementById('modal');
+  const t=document.getElementById('mtitle');
+  const sub=document.getElementById('msub');
+  const ph=document.getElementById('mphotos');
+  if(s==='s3'){
+    t.textContent='Studio 3 — Format Essentiel';
+    sub.textContent='14 m² · Format podcast intime, table ronde jusqu\'à 4 personnes';
+    ph.innerHTML=[1,2,3,4].map(i=>`<div class="mphoto s3">Photo ${i}<br>Studio 3</div>`).join('');
+  } else {
+    t.textContent='Studio 1 — Format Émission';
+    sub.textContent='70 m² · Plateau scénique, podcast broadcast jusqu\'à 20 personnes';
+    ph.innerHTML=[1,2,3,4].map(i=>`<div class="mphoto s1">Photo ${i}<br>Studio 1</div>`).join('');
+  }
+  m.classList.add('on');
+}
+function closePhotos(){document.getElementById('modal').classList.remove('on');}
+
+// Mobile summary toggle
+function toggleSum(){
+  const s=document.getElementById('sum');
+  s.classList.toggle('expanded');
+  const tog=s.querySelector('.sum-mobile-toggle');
+  if(tog)tog.textContent=s.classList.contains('expanded')?'Détail ▼':'Détail ▲';
+}
+
+update();
+</script>
+</body>
+</html>
